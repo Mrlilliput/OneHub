@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ONEHUB AI</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -87,7 +86,6 @@ header button{background:#344c6c;color:white;padding:10px 14px;border-radius:8px
 </header>
 
 <div class="layout">
-
 <aside class="sidebar">
  <h3>ONEHUB AI</h3>
  <button class="sidebtn active" onclick="newChat()">💬 <span>New Chat</span></button>
@@ -111,7 +109,6 @@ header button{background:#344c6c;color:white;padding:10px 14px;border-radius:8px
  </section>
 
  <h3>Choose your AI tool</h3>
-
  <div class="tools">
   <div class="toolcard active" onclick="setMode('Smart Chat')"><span>💬</span>Chat</div>
   <div class="toolcard" onclick="setMode('Writing')"><span>✍️</span>Writing</div>
@@ -130,11 +127,9 @@ header button{background:#344c6c;color:white;padding:10px 14px;border-radius:8px
    <h3 id="mode">💬 Smart Chat</h3>
    <button onclick="newChat()" style="background:#edf3fc;padding:9px;border-radius:8px">＋ New</button>
   </div>
-
   <div id="messages">
    <div class="message bot">Welcome to ONEHUB AI! What would you like help with?</div>
   </div>
-
   <div class="inputarea">
    <input id="prompt" placeholder="Ask anything...">
    <button class="send" id="sendButton" onclick="sendMessage()">Send ↑</button>
@@ -145,46 +140,49 @@ header button{background:#344c6c;color:white;padding:10px 14px;border-radius:8px
 </div>
 
 <script>
+/* APNI SUPABASE DETAILS YAHAAN DALO */
 const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
 const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let currentMode="Smart Chat";
-let currentChat=null;
-let busy=false;
+let currentMode = "Smart Chat";
+let currentChat = null;
+let chatMessages = [];
+let busy = false;
+let appStarted = false;
 
 function showStatus(message){
- document.getElementById("authStatus").textContent=message;
+ document.getElementById("authStatus").textContent = message;
 }
 
 function toggleAuth(){
- const btn=document.getElementById("authButton");
- const text=document.getElementById("authText");
- const signup=btn.textContent==="Login";
- btn.textContent=signup?"Create account":"Login";
- text.innerHTML=signup
- ?'Already registered? <a onclick="toggleAuth()">Login</a>'
- :'New user? <a onclick="toggleAuth()">Create account</a>';
+ const btn = document.getElementById("authButton");
+ const text = document.getElementById("authText");
+ const signup = btn.textContent === "Login";
+ btn.textContent = signup ? "Create account" : "Login";
+ text.innerHTML = signup
+  ? 'Already registered? <a onclick="toggleAuth()">Login</a>'
+  : 'New user? <a onclick="toggleAuth()">Create account</a>';
  showStatus("");
 }
 
 async function authenticate(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const signup=document.getElementById("authButton").textContent==="Create account";
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const signup = document.getElementById("authButton").textContent === "Create account";
 
- if(!email||!password){showStatus("Enter email and password.");return;}
- if(password.length<8){showStatus("Password must be at least 8 characters.");return;}
+ if(!email || !password){showStatus("Enter email and password.");return;}
+ if(password.length < 8){showStatus("Password must be at least 8 characters.");return;}
 
  showStatus("Please wait...");
- const result=signup
- ?await db.auth.signUp({email,password})
- :await db.auth.signInWithPassword({email,password});
+ const result = signup
+  ? await db.auth.signUp({email,password})
+  : await db.auth.signInWithPassword({email,password});
 
  if(result.error){showStatus(result.error.message);return;}
 
- if(signup&&!result.data.session){
+ if(signup && !result.data.session){
   showStatus("Check your email to confirm your account.");
   return;
  }
@@ -192,11 +190,16 @@ async function authenticate(){
 }
 
 async function startApp(){
- const {data:{session}}=await db.auth.getSession();
+ const {data:{session}} = await db.auth.getSession();
  if(!session)return;
+
  document.getElementById("auth").classList.add("hidden");
- document.getElementById("accountStatus").textContent=session.user.email;
- await loadHistory();
+ document.getElementById("accountStatus").textContent = session.user.email;
+
+ if(!appStarted){
+  appStarted = true;
+  await loadHistory();
+ }
 }
 
 async function logout(){
@@ -205,111 +208,162 @@ async function logout(){
 }
 
 function setMode(mode){
- currentMode=mode;
- document.getElementById("mode").textContent="✨ "+mode;
- document.getElementById("prompt").placeholder="Enter your "+mode+" request...";
+ currentMode = mode;
+ document.getElementById("mode").textContent = "✨ " + mode;
+ document.getElementById("prompt").placeholder = "Enter your " + mode + " request...";
  document.querySelectorAll(".toolcard").forEach(card=>{
-  card.classList.toggle("active",card.textContent.trim().toLowerCase().includes(mode.toLowerCase()));
+  const name = card.textContent.trim().toLowerCase();
+  const selected = mode === "Smart Chat" ? name === "chat" : name.includes(mode.toLowerCase().split(" ")[0]);
+  card.classList.toggle("active",selected);
  });
 }
 
 function addMessage(text,type){
- const div=document.createElement("div");
- div.className="message "+type;
- div.textContent=text;
+ const div = document.createElement("div");
+ div.className = "message " + type;
+ div.textContent = text;
  document.getElementById("messages").appendChild(div);
  div.scrollIntoView({behavior:"smooth",block:"end"});
  return div;
 }
 
 async function newChat(){
- currentChat=null;
- document.getElementById("messages").innerHTML="";
+ currentChat = null;
+ chatMessages = [];
+ document.getElementById("messages").innerHTML = "";
  addMessage("Welcome! Start a new conversation with ONEHUB AI.","bot");
 }
 
 async function loadHistory(){
- const {data,error}=await db.from("conversations")
-  .select("id,title,created_at")
+ const {data,error} = await db.from("conversations")
+  .select("id,title")
   .order("created_at",{ascending:false})
   .limit(30);
 
- if(error){console.error(error);return;}
+ if(error){
+  console.error("History error:",error);
+  return;
+ }
 
- const area=document.getElementById("history");
- area.innerHTML="";
- (data||[]).forEach(chat=>{
-  const btn=document.createElement("button");
-  btn.textContent="💬 "+chat.title;
-  btn.onclick=()=>openChat(chat.id);
+ const area = document.getElementById("history");
+ area.innerHTML = "";
+
+ (data || []).forEach(chat=>{
+  const btn = document.createElement("button");
+  btn.textContent = "💬 " + chat.title;
+  btn.onclick = ()=>openChat(chat.id);
   area.appendChild(btn);
  });
 }
 
 async function openChat(id){
- currentChat=id;
- document.getElementById("messages").innerHTML="";
- const {data,error}=await db.from("messages")
-  .select("role,content")
-  .eq("conversation_id",id)
-  .order("created_at",{ascending:true});
+ const {data,error} = await db.from("conversations")
+  .select("id,title,messages")
+  .eq("id",id)
+  .single();
 
- if(error){addMessage(error.message,"bot");return;}
- (data||[]).forEach(m=>addMessage(m.content,m.role==="user"?"user":"bot"));
+ if(error){
+  addMessage("Could not open chat: " + error.message,"bot");
+  return;
+ }
+
+ currentChat = data.id;
+ chatMessages = Array.isArray(data.messages) ? data.messages : [];
+ document.getElementById("messages").innerHTML = "";
+
+ chatMessages.forEach(m=>{
+  addMessage(m.text,m.role === "user" ? "user" : "bot");
+ });
+}
+
+async function saveChat(){
+ const {data:{user}} = await db.auth.getUser();
+ if(!user) throw new Error("Please login again.");
+
+ if(!currentChat){
+  const {data,error} = await db.from("conversations")
+   .insert({
+    user_id:user.id,
+    title:chatMessages.find(m=>m.role==="user")?.text.slice(0,55) || "New Chat",
+    messages:chatMessages
+   })
+   .select("id")
+   .single();
+
+  if(error)throw error;
+  currentChat = data.id;
+ }else{
+  const {error} = await db.from("conversations")
+   .update({messages:chatMessages})
+   .eq("id",currentChat);
+
+  if(error)throw error;
+ }
 }
 
 async function sendMessage(){
  if(busy)return;
 
- const input=document.getElementById("prompt");
- const value=input.value.trim();
+ const input = document.getElementById("prompt");
+ const value = input.value.trim();
  if(!value)return;
 
- busy=true;
- const send=document.getElementById("sendButton");
- send.disabled=true;
- input.value="";
+ busy = true;
+ const send = document.getElementById("sendButton");
+ send.disabled = true;
+ input.value = "";
+
  addMessage(value,"user");
- const loading=addMessage("ONEHUB AI is thinking...","bot");
+ chatMessages.push({role:"user",text:value});
+
+ const loading = addMessage("ONEHUB AI is thinking...","bot");
 
  try{
-  if(!currentChat){
-   const {data,error}=await db.from("conversations")
-    .insert({title:value.slice(0,55)})
-    .select("id").single();
+  const apiMessages = chatMessages.slice(-20).map(m=>({
+   role:m.role,
+   text:m.text
+  }));
 
-   if(error)throw error;
-   currentChat=data.id;
-  }
-
-  const {data,error}=await db.functions.invoke("ai-chat",{
-   body:{conversation_id:currentChat,message:value,mode:currentMode}
+  const {data,error} = await db.functions.invoke("onehub-ai",{
+   body:{messages:apiMessages}
   });
 
   if(error)throw error;
-  if(!data||!data.reply)throw new Error("No AI response received.");
+  if(!data || !data.success || !data.answer){
+   throw new Error(data?.error || "No AI response received.");
+  }
 
-  loading.textContent=data.reply;
+  loading.textContent = data.answer;
+  chatMessages.push({role:"model",text:data.answer});
+
+  await saveChat();
   await loadHistory();
 
  }catch(error){
-  loading.textContent="Error: "+(error.message||"Please try again.");
+  console.error(error);
+  loading.textContent = "Error: " + (error.message || "Please try again.");
+  chatMessages.pop();
  }finally{
-  busy=false;
-  send.disabled=false;
+  busy = false;
+  send.disabled = false;
   input.focus();
  }
 }
 
 document.getElementById("prompt").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){
+ if(e.key === "Enter" && !e.shiftKey){
   e.preventDefault();
   sendMessage();
  }
 });
 
 db.auth.onAuthStateChange((event,session)=>{
- if(session)startApp();
+ if(session){
+  startApp();
+ }else{
+  appStarted = false;
+  document.getElementById("auth").classList.remove("hidden");
+ }
 });
 
 startApp();
