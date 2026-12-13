@@ -4,301 +4,315 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ONEHUB SUPER AI</title>
+<title>ONEHUB AI</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
-font-family:Arial,sans-serif;
-background:#f4f6fb;
-color:#172033;
-}
-
-header{
-background:#101b35;
-color:white;
-padding:18px 5%;
-display:flex;
-justify-content:space-between;
-align-items:center;
-}
-
-.logo{font-size:25px;font-weight:bold}
+body{font-family:Arial,sans-serif;background:#f4f6fb;color:#172033}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+header{height:65px;background:#101b35;color:white;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:23px;font-weight:bold}
 .logo span{color:#45a5ff}
-
-header a{color:white;text-decoration:none}
-
-.layout{
-display:flex;
-min-height:calc(100vh - 65px);
-}
-
-.sidebar{
-width:240px;
-background:#17243a;
-color:white;
-padding:20px;
-}
-
-.sidebar h3{margin:15px 0}
-
-.tool{
-padding:13px;
-border-radius:9px;
-cursor:pointer;
-margin:5px 0;
-}
-
-.tool:hover,.tool.active{
-background:#344c6c;
-}
-
-.main{
-flex:1;
-padding:30px 5%;
-max-width:1100px;
-margin:auto;
-width:100%;
-}
-
-.welcome{text-align:center;margin:25px 0 35px}
-.welcome h1{font-size:35px;margin-bottom:12px}
-.welcome p{color:#687386}
-
-.tools{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
-gap:12px;
-margin-bottom:25px;
-}
-
-.toolcard{
-background:white;
-padding:16px 10px;
-border-radius:12px;
-text-align:center;
-border:1px solid #e5e9f1;
-cursor:pointer;
-}
-
-.toolcard:hover{
-border-color:#4599ed;
-background:#edf5ff;
-}
-
-.toolcard span{font-size:27px;display:block;margin-bottom:8px}
-
-.chatbox{
-background:white;
-border:1px solid #e1e5ec;
-border-radius:16px;
-padding:20px;
-min-height:220px;
-}
-
-.messages{
-min-height:145px;
-max-height:350px;
-overflow-y:auto;
-}
-
-.message{
-padding:13px;
-border-radius:12px;
-margin:10px 0;
-background:#edf3fc;
-line-height:1.5;
-overflow-wrap:anywhere;
-}
-
-.user{background:#dcecff}
-
-.inputarea{
-display:flex;
-gap:8px;
-margin-top:15px;
-}
-
-input{
-flex:1;
-min-width:0;
-padding:15px;
-border:1px solid #ccd3df;
-border-radius:10px;
-font-size:15px;
-}
-
-button{
-border:0;
-background:#247be0;
-color:white;
-padding:14px 20px;
-border-radius:10px;
-cursor:pointer;
-}
-
-button:hover{background:#155db3}
-
-.notice{
-font-size:12px;
-color:#778196;
-text-align:center;
-margin-top:12px;
-}
-
-@media(max-width:650px){
-.sidebar{display:none}
-.main{padding:18px 12px}
+header button{background:#344c6c;color:white;padding:10px 14px;border-radius:8px}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{width:250px;background:#17243a;color:white;padding:17px;flex-shrink:0}
+.sidebar h3{margin:10px 0 20px}
+.sidebtn{display:block;width:100%;text-align:left;padding:13px;background:transparent;color:white;border-radius:9px;margin:5px 0}
+.sidebtn:hover,.sidebtn.active{background:#344c6c}
+.history{margin-top:25px}
+.history small{color:#aab9d0}
+.history button{display:block;width:100%;text-align:left;padding:10px;margin-top:5px;background:transparent;color:white;border-radius:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history button:hover{background:#344c6c}
+.main{flex:1;min-width:0;padding:25px;max-width:1200px;margin:auto;width:100%}
+.welcome{text-align:center;margin:20px 0 28px}
+.welcome h1{font-size:34px;margin-bottom:10px}
+.welcome p{color:#718096}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:20px 0}
+.toolcard{background:white;border:1px solid #e1e7f0;border-radius:12px;padding:15px 5px;text-align:center;cursor:pointer}
+.toolcard:hover,.toolcard.active{background:#e9f2ff;border-color:#4599ed}
+.toolcard span{display:block;font-size:25px;margin-bottom:8px}
+.chatbox{background:white;border:1px solid #e1e5ec;border-radius:15px;padding:18px}
+.chathead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#messages{height:390px;overflow-y:auto;padding:5px}
+.message{padding:12px 15px;border-radius:12px;margin:10px 0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
+.user{background:#dcecff;margin-left:auto}
+.bot{background:#edf3fc}
+.inputarea{display:flex;gap:9px;margin-top:12px}
+.inputarea input{flex:1;min-width:0;padding:14px;border:1px solid #ccd3df;border-radius:10px;outline:none}
+.send{background:#247be0;color:white;padding:13px 22px;border-radius:10px}
+.send:disabled{opacity:.5}
+.notice{text-align:center;font-size:12px;color:#8993a5;margin-top:12px}
+.auth{position:fixed;inset:0;background:#101b35e8;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}
+.authbox{background:white;padding:25px;border-radius:16px;width:100%;max-width:390px}
+.authbox h2{text-align:center;margin-bottom:18px}
+.authbox input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd3df;border-radius:8px}
+.authbox button{width:100%;padding:13px;background:#247be0;color:white;border-radius:8px;margin-top:10px}
+.authbox p{text-align:center;margin-top:15px;font-size:14px}
+.authbox a{color:#247be0;cursor:pointer}
+.hidden{display:none!important}
+.status{font-size:12px;color:#aab9d0;margin-top:15px}
+@media(max-width:700px){
+.sidebar{width:65px;padding:8px}
+.sidebar h3,.sidebtn span,.history{display:none}
+.sidebtn{text-align:center;padding:13px 3px;font-size:20px}
+.main{padding:12px}
 .welcome h1{font-size:27px}
+#messages{height:55vh}
 .inputarea{flex-wrap:wrap}
-.inputarea button{width:100%}
+.inputarea input{width:100%;flex:auto}
+.send{width:100%}
 }
 </style>
 </head>
 
 <body>
 
+<div class="auth" id="auth">
+ <div class="authbox">
+  <h2>🌐 ONEHUB AI</h2>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+  <button id="authButton" onclick="authenticate()">Login</button>
+  <p id="authText">New user? <a onclick="toggleAuth()">Create account</a></p>
+  <p id="authStatus"></p>
+ </div>
+</div>
+
 <header>
-<div class="logo">🌐 ONE<span>HUB AI</span></div>
-<a href="index.html">← Home</a>
+ <div class="logo">🌐 ONE<span>HUB AI</span></div>
+ <button onclick="logout()">Logout</button>
 </header>
 
 <div class="layout">
 
 <aside class="sidebar">
-<h3>ONEHUB AI</h3>
-<div class="tool active" onclick="setMode('Smart Chat')">💬 New Chat</div>
-<div class="tool" onclick="setMode('Writing')">✍️ Writing</div>
-<div class="tool" onclick="setMode('Translation')">🌍 Translation</div>
-<div class="tool" onclick="setMode('Study Helper')">📚 Study Helper</div>
-<div class="tool" onclick="setMode('Coding')">💻 Coding</div>
-<div class="tool" onclick="setMode('Math Solver')">🧮 Math Solver</div>
-<div class="tool" onclick="setMode('Research')">🔍 Research</div>
+ <h3>ONEHUB AI</h3>
+ <button class="sidebtn active" onclick="newChat()">💬 <span>New Chat</span></button>
+ <button class="sidebtn" onclick="setMode('Writing')">✍️ <span>Writing</span></button>
+ <button class="sidebtn" onclick="setMode('Translation')">🌍 <span>Translation</span></button>
+ <button class="sidebtn" onclick="setMode('Study Helper')">📚 <span>Study</span></button>
+ <button class="sidebtn" onclick="setMode('Coding')">💻 <span>Coding</span></button>
+ <button class="sidebtn" onclick="setMode('Math Solver')">🧮 <span>Math</span></button>
+ <button class="sidebtn" onclick="setMode('Research')">🔍 <span>Research</span></button>
+ <div class="history">
+  <small>RECENT CHATS</small>
+  <div id="history"></div>
+ </div>
+ <div class="status" id="accountStatus"></div>
 </aside>
 
 <main class="main">
+ <section class="welcome">
+  <h1>How can I help you?</h1>
+  <p>Your personal ONEHUB AI workspace.</p>
+ </section>
 
-<section class="welcome">
-<h1>How can I help you?</h1>
-<p>Welcome to your ONEHUB Super AI workspace.</p>
-</section>
+ <h3>Choose your AI tool</h3>
 
-<h3 style="margin-bottom:15px">Choose your AI tool</h3>
+ <div class="tools">
+  <div class="toolcard active" onclick="setMode('Smart Chat')"><span>💬</span>Chat</div>
+  <div class="toolcard" onclick="setMode('Writing')"><span>✍️</span>Writing</div>
+  <div class="toolcard" onclick="setMode('Translation')"><span>🌍</span>Translate</div>
+  <div class="toolcard" onclick="setMode('Study Helper')"><span>📚</span>Study</div>
+  <div class="toolcard" onclick="setMode('Coding')"><span>💻</span>Coding</div>
+  <div class="toolcard" onclick="setMode('Math Solver')"><span>🧮</span>Math</div>
+  <div class="toolcard" onclick="setMode('Research')"><span>🔍</span>Research</div>
+  <div class="toolcard" onclick="setMode('Image Tools')"><span>🖼️</span>Images</div>
+  <div class="toolcard" onclick="setMode('PDF Assistant')"><span>📄</span>PDF</div>
+  <div class="toolcard" onclick="setMode('Voice Assistant')"><span>🎙️</span>Voice</div>
+ </div>
 
-<div class="tools">
+ <div class="chatbox">
+  <div class="chathead">
+   <h3 id="mode">💬 Smart Chat</h3>
+   <button onclick="newChat()" style="background:#edf3fc;padding:9px;border-radius:8px">＋ New</button>
+  </div>
 
-<div class="toolcard" onclick="setMode('Smart Chat')">
-<span>💬</span>Smart Chat
-</div>
+  <div id="messages">
+   <div class="message bot">Welcome to ONEHUB AI! What would you like help with?</div>
+  </div>
 
-<div class="toolcard" onclick="setMode('Writing')">
-<span>✍️</span>Writing
-</div>
-
-<div class="toolcard" onclick="setMode('Translation')">
-<span>🌍</span>Translation
-</div>
-
-<div class="toolcard" onclick="setMode('Study Helper')">
-<span>📚</span>Study Helper
-</div>
-
-<div class="toolcard" onclick="setMode('Coding')">
-<span>💻</span>Coding
-</div>
-
-<div class="toolcard" onclick="setMode('Math Solver')">
-<span>🧮</span>Math Solver
-</div>
-
-<div class="toolcard" onclick="setMode('Research')">
-<span>🔍</span>Research
-</div>
-
-<div class="toolcard" onclick="setMode('Image Tools')">
-<span>🖼️</span>Image Tools
-</div>
-
-<div class="toolcard" onclick="setMode('PDF Assistant')">
-<span>📄</span>PDF Assistant
-</div>
-
-<div class="toolcard" onclick="setMode('Voice Assistant')">
-<span>🎙️</span>Voice Assistant
-</div>
-
-</div>
-
-<div class="chatbox">
-
-<h3 id="mode">💬 Smart Chat</h3>
-
-<div class="messages" id="messages">
-<div class="message">
-Welcome to ONEHUB AI! Select a tool and enter your request.
-</div>
-</div>
-
-<div class="inputarea">
-<input id="prompt" placeholder="Ask or enter your request...">
-<button onclick="sendMessage()">Send ↑</button>
-</div>
-
-<p class="notice">
-Demo interface: AI service connection is not added yet.
-</p>
-
-</div>
-
+  <div class="inputarea">
+   <input id="prompt" placeholder="Ask anything...">
+   <button class="send" id="sendButton" onclick="sendMessage()">Send ↑</button>
+  </div>
+  <p class="notice">ONEHUB AI • Your conversations are saved to your account.</p>
+ </div>
 </main>
 </div>
 
 <script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentMode="Smart Chat";
+let currentChat=null;
+let busy=false;
+
+function showStatus(message){
+ document.getElementById("authStatus").textContent=message;
+}
+
+function toggleAuth(){
+ const btn=document.getElementById("authButton");
+ const text=document.getElementById("authText");
+ const signup=btn.textContent==="Login";
+ btn.textContent=signup?"Create account":"Login";
+ text.innerHTML=signup
+ ?'Already registered? <a onclick="toggleAuth()">Login</a>'
+ :'New user? <a onclick="toggleAuth()">Create account</a>';
+ showStatus("");
+}
+
+async function authenticate(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const signup=document.getElementById("authButton").textContent==="Create account";
+
+ if(!email||!password){showStatus("Enter email and password.");return;}
+ if(password.length<8){showStatus("Password must be at least 8 characters.");return;}
+
+ showStatus("Please wait...");
+ const result=signup
+ ?await db.auth.signUp({email,password})
+ :await db.auth.signInWithPassword({email,password});
+
+ if(result.error){showStatus(result.error.message);return;}
+
+ if(signup&&!result.data.session){
+  showStatus("Check your email to confirm your account.");
+  return;
+ }
+ await startApp();
+}
+
+async function startApp(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session)return;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("accountStatus").textContent=session.user.email;
+ await loadHistory();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
 
 function setMode(mode){
-currentMode=mode;
-document.getElementById("mode").innerText="✨ "+mode;
-document.getElementById("prompt").placeholder=
-"Enter your "+mode+" request...";
+ currentMode=mode;
+ document.getElementById("mode").textContent="✨ "+mode;
+ document.getElementById("prompt").placeholder="Enter your "+mode+" request...";
+ document.querySelectorAll(".toolcard").forEach(card=>{
+  card.classList.toggle("active",card.textContent.trim().toLowerCase().includes(mode.toLowerCase()));
+ });
 }
 
-function sendMessage(){
-
-const input=document.getElementById("prompt");
-const messages=document.getElementById("messages");
-const value=input.value.trim();
-
-if(!value)return;
-
-const user=document.createElement("div");
-user.className="message user";
-user.textContent=value;
-messages.appendChild(user);
-
-const reply=document.createElement("div");
-reply.className="message";
-reply.textContent=
-"Your "+currentMode+" request has been received. "+
-"ONEHUB AI is currently in demo mode. "+
-"A secure AI connection will be added in a future update.";
-
-messages.appendChild(reply);
-
-input.value="";
-messages.scrollTop=messages.scrollHeight;
-
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ document.getElementById("messages").appendChild(div);
+ div.scrollIntoView({behavior:"smooth",block:"end"});
+ return div;
 }
 
-document.getElementById("prompt").addEventListener(
-"keydown",function(event){
-if(event.key==="Enter")sendMessage();
+async function newChat(){
+ currentChat=null;
+ document.getElementById("messages").innerHTML="";
+ addMessage("Welcome! Start a new conversation with ONEHUB AI.","bot");
 }
-);
 
+async function loadHistory(){
+ const {data,error}=await db.from("conversations")
+  .select("id,title,created_at")
+  .order("created_at",{ascending:false})
+  .limit(30);
+
+ if(error){console.error(error);return;}
+
+ const area=document.getElementById("history");
+ area.innerHTML="";
+ (data||[]).forEach(chat=>{
+  const btn=document.createElement("button");
+  btn.textContent="💬 "+chat.title;
+  btn.onclick=()=>openChat(chat.id);
+  area.appendChild(btn);
+ });
+}
+
+async function openChat(id){
+ currentChat=id;
+ document.getElementById("messages").innerHTML="";
+ const {data,error}=await db.from("messages")
+  .select("role,content")
+  .eq("conversation_id",id)
+  .order("created_at",{ascending:true});
+
+ if(error){addMessage(error.message,"bot");return;}
+ (data||[]).forEach(m=>addMessage(m.content,m.role==="user"?"user":"bot"));
+}
+
+async function sendMessage(){
+ if(busy)return;
+
+ const input=document.getElementById("prompt");
+ const value=input.value.trim();
+ if(!value)return;
+
+ busy=true;
+ const send=document.getElementById("sendButton");
+ send.disabled=true;
+ input.value="";
+ addMessage(value,"user");
+ const loading=addMessage("ONEHUB AI is thinking...","bot");
+
+ try{
+  if(!currentChat){
+   const {data,error}=await db.from("conversations")
+    .insert({title:value.slice(0,55)})
+    .select("id").single();
+
+   if(error)throw error;
+   currentChat=data.id;
+  }
+
+  const {data,error}=await db.functions.invoke("ai-chat",{
+   body:{conversation_id:currentChat,message:value,mode:currentMode}
+  });
+
+  if(error)throw error;
+  if(!data||!data.reply)throw new Error("No AI response received.");
+
+  loading.textContent=data.reply;
+  await loadHistory();
+
+ }catch(error){
+  loading.textContent="Error: "+(error.message||"Please try again.");
+ }finally{
+  busy=false;
+  send.disabled=false;
+  input.focus();
+ }
+}
+
+document.getElementById("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(session)startApp();
+});
+
+startApp();
 </script>
-
 </body>
 </html>
