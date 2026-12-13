@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OneHub - Everything in One Place</title>
+
+<title>ONEHUB - Everything in One Place</title>
 
 <style>
 * {
@@ -90,10 +91,14 @@ nav a {
   box-shadow: 0 3px 15px #0000000c;
   cursor: pointer;
   transition: 0.2s;
+  color: #172033;
+  text-decoration: none;
+  display: block;
 }
 
 .card:hover {
   transform: translateY(-5px);
+  background: #edf5ff;
 }
 
 .card .emoji {
@@ -122,6 +127,7 @@ footer {
 
 <header>
   <div class="logo">🌐 One<span>Hub</span></div>
+
   <nav>
     <a href="#">Home</a>
     <a href="#explore">Explore</a>
@@ -129,7 +135,9 @@ footer {
 </header>
 
 <section class="hero">
+
   <h1>Everything in One Place.</h1>
+
   <p>Discover a world of possibilities with OneHub.</p>
 
   <input
@@ -138,71 +146,85 @@ footer {
     type="search"
     placeholder="Search anything..."
   >
+
 </section>
 
 <section class="section" id="explore">
+
   <h2>Explore OneHub</h2>
 
   <div class="grid" id="grid">
 
-    <div class="card">
+    <a href="#" class="card">
       <span class="emoji">🤖</span>
       <h3>AI Assistant</h3>
       <p>Smart AI tools</p>
-    </div>
+    </a>
 
-    <div class="card">
+    <a href="#" class="card">
       <span class="emoji">📚</span>
       <h3>Education</h3>
       <p>Learn something new</p>
-    </div>
+    </a>
 
-    <div class="card">
+    <a href="#" class="card">
       <span class="emoji">🛍️</span>
       <h3>Shopping</h3>
       <p>Explore products</p>
-    </div>
+    </a>
 
-    <div class="card">
+    <a href="#" class="card">
       <span class="emoji">🎬</span>
       <h3>Entertainment</h3>
       <p>Videos and fun</p>
-    </div>
+    </a>
 
-    <div class="card">
+    <a href="#" class="card">
       <span class="emoji">💼</span>
       <h3>Jobs</h3>
       <p>Explore opportunities</p>
-    </div>
+    </a>
 
-    <div class="card">
-      <span class="emoji">🧰</span>
-      <h3>Tools</h3>
-      <p>Useful daily tools</p>
-    </div>
+    <a href="calculator.html" class="card">
+      <span class="emoji">🧮</span>
+      <h3>Calculator</h3>
+      <p>Open Calculator</p>
+    </a>
 
   </div>
+
 </section>
 
 <footer>
+
   <h3>OneHub 🌐</h3>
+
   <p>Everything in One Place.</p>
+
   <p>© 2026 OneHub</p>
+
 </footer>
 
 <script>
+
 const search = document.getElementById("search");
+
 const cards = document.querySelectorAll(".card");
 
 search.addEventListener("input", function() {
+
   const value = search.value.toLowerCase();
 
   cards.forEach(card => {
+
     card.style.display =
       card.innerText.toLowerCase().includes(value)
       ? "block" : "none";
+
   });
+
 });
+
 </script>
 
 </body>
