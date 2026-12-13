@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONEHUB SUPER AI</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:#f4f6fb;
+color:#172033;
+}
+
+header{
+background:#101b35;
+color:white;
+padding:18px 5%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:#45a5ff}
+
+header a{color:white;text-decoration:none}
+
+.layout{
+display:flex;
+min-height:calc(100vh - 65px);
+}
+
+.sidebar{
+width:240px;
+background:#17243a;
+color:white;
+padding:20px;
+}
+
+.sidebar h3{margin:15px 0}
+
+.tool{
+padding:13px;
+border-radius:9px;
+cursor:pointer;
+margin:5px 0;
+}
+
+.tool:hover,.tool.active{
+background:#344c6c;
+}
+
+.main{
+flex:1;
+padding:30px 5%;
+max-width:1100px;
+margin:auto;
+width:100%;
+}
+
+.welcome{text-align:center;margin:25px 0 35px}
+.welcome h1{font-size:35px;margin-bottom:12px}
+.welcome p{color:#687386}
+
+.tools{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+gap:12px;
+margin-bottom:25px;
+}
+
+.toolcard{
+background:white;
+padding:16px 10px;
+border-radius:12px;
+text-align:center;
+border:1px solid #e5e9f1;
+cursor:pointer;
+}
+
+.toolcard:hover{
+border-color:#4599ed;
+background:#edf5ff;
+}
+
+.toolcard span{font-size:27px;display:block;margin-bottom:8px}
+
+.chatbox{
+background:white;
+border:1px solid #e1e5ec;
+border-radius:16px;
+padding:20px;
+min-height:220px;
+}
+
+.messages{
+min-height:145px;
+max-height:350px;
+overflow-y:auto;
+}
+
+.message{
+padding:13px;
+border-radius:12px;
+margin:10px 0;
+background:#edf3fc;
+line-height:1.5;
+overflow-wrap:anywhere;
+}
+
+.user{background:#dcecff}
+
+.inputarea{
+display:flex;
+gap:8px;
+margin-top:15px;
+}
+
+input{
+flex:1;
+min-width:0;
+padding:15px;
+border:1px solid #ccd3df;
+border-radius:10px;
+font-size:15px;
+}
+
+button{
+border:0;
+background:#247be0;
+color:white;
+padding:14px 20px;
+border-radius:10px;
+cursor:pointer;
+}
+
+button:hover{background:#155db3}
+
+.notice{
+font-size:12px;
+color:#778196;
+text-align:center;
+margin-top:12px;
+}
+
+@media(max-width:650px){
+.sidebar{display:none}
+.main{padding:18px 12px}
+.welcome h1{font-size:27px}
+.inputarea{flex-wrap:wrap}
+.inputarea button{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🌐 ONE<span>HUB AI</span></div>
+<a href="index.html">← Home</a>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+<h3>ONEHUB AI</h3>
+<div class="tool active" onclick="setMode('Smart Chat')">💬 New Chat</div>
+<div class="tool" onclick="setMode('Writing')">✍️ Writing</div>
+<div class="tool" onclick="setMode('Translation')">🌍 Translation</div>
+<div class="tool" onclick="setMode('Study Helper')">📚 Study Helper</div>
+<div class="tool" onclick="setMode('Coding')">💻 Coding</div>
+<div class="tool" onclick="setMode('Math Solver')">🧮 Math Solver</div>
+<div class="tool" onclick="setMode('Research')">🔍 Research</div>
+</aside>
+
+<main class="main">
+
+<section class="welcome">
+<h1>How can I help you?</h1>
+<p>Welcome to your ONEHUB Super AI workspace.</p>
+</section>
+
+<h3 style="margin-bottom:15px">Choose your AI tool</h3>
+
+<div class="tools">
+
+<div class="toolcard" onclick="setMode('Smart Chat')">
+<span>💬</span>Smart Chat
+</div>
+
+<div class="toolcard" onclick="setMode('Writing')">
+<span>✍️</span>Writing
+</div>
+
+<div class="toolcard" onclick="setMode('Translation')">
+<span>🌍</span>Translation
+</div>
+
+<div class="toolcard" onclick="setMode('Study Helper')">
+<span>📚</span>Study Helper
+</div>
+
+<div class="toolcard" onclick="setMode('Coding')">
+<span>💻</span>Coding
+</div>
+
+<div class="toolcard" onclick="setMode('Math Solver')">
+<span>🧮</span>Math Solver
+</div>
+
+<div class="toolcard" onclick="setMode('Research')">
+<span>🔍</span>Research
+</div>
+
+<div class="toolcard" onclick="setMode('Image Tools')">
+<span>🖼️</span>Image Tools
+</div>
+
+<div class="toolcard" onclick="setMode('PDF Assistant')">
+<span>📄</span>PDF Assistant
+</div>
+
+<div class="toolcard" onclick="setMode('Voice Assistant')">
+<span>🎙️</span>Voice Assistant
+</div>
+
+</div>
+
+<div class="chatbox">
+
+<h3 id="mode">💬 Smart Chat</h3>
+
+<div class="messages" id="messages">
+<div class="message">
+Welcome to ONEHUB AI! Select a tool and enter your request.
+</div>
+</div>
+
+<div class="inputarea">
+<input id="prompt" placeholder="Ask or enter your request...">
+<button onclick="sendMessage()">Send ↑</button>
+</div>
+
+<p class="notice">
+Demo interface: AI service connection is not added yet.
+</p>
+
+</div>
+
+</main>
+</div>
+
+<script>
+
+let currentMode="Smart Chat";
+
+function setMode(mode){
+currentMode=mode;
+document.getElementById("mode").innerText="✨ "+mode;
+document.getElementById("prompt").placeholder=
+"Enter your "+mode+" request...";
+}
+
+function sendMessage(){
+
+const input=document.getElementById("prompt");
+const messages=document.getElementById("messages");
+const value=input.value.trim();
+
+if(!value)return;
+
+const user=document.createElement("div");
+user.className="message user";
+user.textContent=value;
+messages.appendChild(user);
+
+const reply=document.createElement("div");
+reply.className="message";
+reply.textContent=
+"Your "+currentMode+" request has been received. "+
+"ONEHUB AI is currently in demo mode. "+
+"A secure AI connection will be added in a future update.";
+
+messages.appendChild(reply);
+
+input.value="";
+messages.scrollTop=messages.scrollHeight;
+
+}
+
+document.getElementById("prompt").addEventListener(
+"keydown",function(event){
+if(event.key==="Enter")sendMessage();
+}
+);
+
+</script>
+
+</body>
+</html>
