@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneHub Calculator</title>
+<style>
+body {
+  margin: 0;
+  background: #101b35;
+  color: white;
+  font-family: Arial;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+.calculator {
+  background: #1e2d45;
+  padding: 22px;
+  border-radius: 20px;
+  width: min(310px, 85vw);
+}
+h2 { text-align: center; }
+#display {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px;
+  font-size: 25px;
+  border: 0;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  text-align: right;
+}
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+button {
+  padding: 18px 5px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 20px;
+  cursor: pointer;
+}
+button:hover { background: #9bcaff; }
+</style>
+</head>
+<body>
+<div class="calculator">
+<h2>🌐 OneHub Calculator</h2>
+<input id="display" readonly placeholder="0">
+<div class="buttons">
+<button onclick="clearDisplay()">AC</button>
+<button onclick="del()">DEL</button>
+<button onclick="add('%')">%</button>
+<button onclick="add('/')">÷</button>
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button onclick="add('*')">×</button>
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button onclick="add('-')">−</button>
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button onclick="add('+')">+</button>
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button onclick="clearDisplay()">C</button>
+<button onclick="calculate()">=</button>
+</div>
+</div>
+<script>
+const display = document.getElementById("display");
+
+function add(value) {
+  if (display.value.length < 30) {
+    display.value += value;
+  }
+}
+function clearDisplay() {
+  display.value = "";
+}
+function del() {
+  display.value = display.value.slice(0, -1);
+}
+function calculate() {
+  try {
+    if (!/^[0-9+\-*/%.() ]+$/.test(display.value)) {
+      throw Error();
+    }
+    const result = Function(
+      '"use strict"; return (' + display.value + ')'
+    )();
+    if (!Number.isFinite(result)) throw Error();
+    display.value = String(result);
+  } catch {
+    display.value = "Error";
+  }
+}
+</script>
+</body>
+</html>
